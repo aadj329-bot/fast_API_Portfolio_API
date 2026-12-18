@@ -10,7 +10,7 @@ def create_task(db: Session, task):
 
     # Duplicate title error
     if existing_task:
-        raise DuplicateResourceError(f"Task '{task.title}' already exists")
+        raise DuplicateResourceError(f"Task '{existing_task.title}' already exists")
 
     return task_crud.create_task(db=db, task=task)
 
@@ -44,7 +44,7 @@ def update_task(db: Session, task_title: str, task):
         duplicate_task = task_crud.get_task_by_title(db=db, task_title=task.title)
         
         if (duplicate_task and duplicate_task.id != existing_task.id):
-            raise DuplicateResourceError(f"Task '{task.title}' already exists")
+            raise DuplicateResourceError(f"Task '{existing_task.title}' already exists")
 
     return task_crud.update_task_by_title(db=db, task_title=task_title, task_update=task)
 

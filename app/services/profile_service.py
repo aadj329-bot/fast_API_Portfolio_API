@@ -10,7 +10,7 @@ def create_profile(db: Session, profile):
 
     # Duplicate username error
     if existing_profile:
-        raise DuplicateResourceError(f"Profile '{profile.username}' already exists")
+        raise DuplicateResourceError(f"Profile '{existing_profile.username}' already exists")
 
     return profile_crud.create_profile(db=db, profile=profile)
 
@@ -39,7 +39,7 @@ def update_profile(db: Session, profile_username: str, profile):
         duplicate_username = profile_crud.get_profile_by_username(db=db, profile_username=profile.username)
 
         if (duplicate_username and duplicate_username.id != existing_profile.id):
-            raise DuplicateResourceError(f"Profile '{profile.username}' already exists")
+            raise DuplicateResourceError(f"Profile '{existing_profile.username}' already exists")
 
 
     return profile_crud.update_profile_by_username(db=db, profile_username=profile_username, profile=profile)
