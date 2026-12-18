@@ -10,15 +10,17 @@ app = FastAPI()
 
 # Configure CORS
 origins = [
-    'https://localhost',
-    'https:localhost:8080',
+    "https://localhost",
+    "https://localhost:8080",
+    "https://127.0.0.1:8080"
 ]
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
     allow_credentials=True,
     allow_methods=["*"],
-    allow_headers=["*"],
+    allow_headers=["*"]
 )
 
 
