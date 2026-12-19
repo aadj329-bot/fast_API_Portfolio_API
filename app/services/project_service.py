@@ -44,7 +44,7 @@ def update_project(db: Session, project_name: str, project):
         duplicate_name = project_crud.get_project_by_name(db=db, project_name=project.name)
 
         if (duplicate_name and duplicate_name.id != existing_project.id):
-            raise DuplicateResourceError(f"Project '{existing_project.name}' already exists")
+            raise DuplicateResourceError(f"Project '{project.name}' already exists")
 
     return project_crud.update_project_by_name(db=db, project_name=project_name, project=project)
 

@@ -1,4 +1,5 @@
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.models import project_model as models
 from app.schemas import ProjectCreateModel, ProjectUpdateModel
@@ -7,9 +8,16 @@ from app.schemas import ProjectCreateModel, ProjectUpdateModel
 def create_project(db: Session, project: ProjectCreateModel) -> models.Project:
     """Create a new project."""
     db_project = models.Project(**project.model_dump(mode="json"))
-    db.add(db_project)
-    db.commit()
-    db.refresh(db_project)
+
+    try:
+        db.add(db_project)
+        db.commit()
+        db.refresh(db_project)
+    
+    except SQLAlchemyError:
+        db.rollback()
+        raise
+
     return db_project 
 
 
@@ -35,8 +43,14 @@ def update_project_by_name(db: Session, project_name: str, project: ProjectUpdat
     for field, value in update_data.items():
         setattr(db_project, field, value)
 
-    db.commit()
-    db.refresh(db_project)
+    try:
+        db.commit()
+        db.refresh(db_project)
+    
+    except SQLAlchemyError:
+        db.rollback()
+        raise
+
     return db_project
 
 
@@ -47,8 +61,14 @@ def delete_project_by_name(db: Session, project_name: str) -> bool:
     if db_project is None:
         return False
 
-    db.delete(db_project)
-    db.commit()
+    try:
+        db.delete(db_project)
+        db.commit()
+    
+    except SQLAlchemyError:
+        db.rollback()
+        raise
+
     return True
 
 

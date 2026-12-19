@@ -1,4 +1,5 @@
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.models.task_model import Task
 from app.schemas import TaskCreateModel, TaskUpdateModel
@@ -7,9 +8,16 @@ from app.schemas import TaskCreateModel, TaskUpdateModel
 def create_task(db: Session, task: TaskCreateModel) -> Task:
     """Create a new task."""
     db_task = Task(**task.model_dump(mode='json'))
-    db.add(db_task)
-    db.commit()
-    db.refresh(db_task)
+
+    try:
+        db.add(db_task)
+        db.commit()
+        db.refresh(db_task)
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise
+
     return db_task
 
 
@@ -34,9 +42,15 @@ def update_task_by_title(db: Session, task_title: str, task_update: TaskUpdateMo
     
     for key, value in update_data.items():
         setattr(db_session, key, value)
-     
-    db.commit()
-    db.refresh(db_session)
+
+    try:     
+        db.commit()
+        db.refresh(db_session)
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise
+
     return db_session
 
 
@@ -46,7 +60,13 @@ def delete_task_by_title(db: Session, task_title: str) -> bool:
 
     if db_task is None:
         return False
+
+    try:    
+        db.delete(db_task)
+        db.commit()
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise
     
-    db.delete(db_task)
-    db.commit()
     return True

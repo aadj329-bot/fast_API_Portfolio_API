@@ -42,7 +42,7 @@ def update_skill(db: Session, skill_name: str, skill):
         duplicate_name = skill_crud.get_skill_by_name(db=db, skill_name=skill.name)
 
         if duplicate_name is not None and duplicate_name.id != existing_skill.id:
-            raise DuplicateResourceError(f"Skill name '{existing_skill.name}' already exists")
+            raise DuplicateResourceError(f"Skill name '{skill.name}' already exists")
 
     return skill_crud.update_skill_by_name(db=db, skill_name=skill_name, skill=skill)
 

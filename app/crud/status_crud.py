@@ -1,4 +1,5 @@
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.models import status_model as models
 from app.schemas import StatusCreateModel, StatusUpdateModel
@@ -7,9 +8,16 @@ from app.schemas import StatusCreateModel, StatusUpdateModel
 def create_status(db: Session, status: StatusCreateModel) -> models.Status:
     """Create a new status."""
     db_status = models.Status(**status.model_dump(mode='json'))
-    db.add(db_status)
-    db.commit()
-    db.refresh(db_status)
+
+    try:
+        db.add(db_status)
+        db.commit()
+        db.refresh(db_status)
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise
+
     return db_status
 
 
@@ -35,9 +43,15 @@ def update_status_by_id(db: Session,status_id: int, status: StatusUpdateModel) -
     for field, value in update_data.items():
         setattr(db_status, field, value)
 
-    db.add(db_status)
-    db.commit()
-    db.refresh(db_status)
+    try:
+        db.add(db_status)
+        db.commit()
+        db.refresh(db_status)
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise
+
     return db_status
 
 
@@ -48,6 +62,12 @@ def delete_status_by_id(db: Session, status_id: int) -> bool:
     if db_status is None:
         return False
 
-    db.delete(db_status)
-    db.commit()
+    try:
+        db.delete(db_status)
+        db.commit()
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise
+    
     return True

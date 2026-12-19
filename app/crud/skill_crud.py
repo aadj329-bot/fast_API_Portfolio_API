@@ -1,4 +1,5 @@
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.models.skill_model import Skill
 from app.schemas import SkillCreateModel, SkillUpdateModel
@@ -7,9 +8,16 @@ from app.schemas import SkillCreateModel, SkillUpdateModel
 def create_skill(db: Session, skill: SkillCreateModel) -> Skill:
     """Create a new skill"""
     db_skill = Skill(**skill.model_dump(mode='json'))
-    db.add(db_skill)
-    db.commit()
-    db.refresh(db_skill)
+
+    try:
+        db.add(db_skill)
+        db.commit()
+        db.refresh(db_skill)
+    
+    except SQLAlchemyError:
+        db.rollback()
+        raise
+
     return db_skill
 
 
@@ -35,9 +43,15 @@ def update_skill_by_name(db: Session, skill_name: str, skill: SkillUpdateModel) 
     for field, value in update_data.items():
         setattr(db_skill, field, value)
 
-    db.add(db_skill)
-    db.commit()
-    db.refresh(db_skill)
+    try:
+        db.add(db_skill)
+        db.commit()
+        db.refresh(db_skill)
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise
+
     return db_skill
 
 
@@ -47,7 +61,13 @@ def delete_skill_by_name(db: Session, skill_name: str):
 
     if db_skill is None:
         return False
-    
-    db.delete(db_skill)
-    db.commit()
+
+    try:    
+        db.delete(db_skill)
+        db.commit()
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise
+
     return True

@@ -1,4 +1,5 @@
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.models import profile_model as models
 from app.schemas import ProfileCreateModel, ProfileUpdateModel
@@ -9,9 +10,16 @@ from app.schemas import ProfileCreateModel, ProfileUpdateModel
 def create_profile(db: Session, profile: ProfileCreateModel) -> models.Profile:
     """Create a new profile."""
     db_profile = models.Profile(**profile.model_dump(mode="json"))
-    db.add(db_profile)
-    db.commit()
-    db.refresh(db_profile)
+
+    try:
+        db.add(db_profile)
+        db.commit()
+        db.refresh(db_profile)
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise
+
     return db_profile
 
 
@@ -32,8 +40,14 @@ def update_profile_by_username(db: Session, profile_username: str, profile: Prof
     for field, value in update_data.items():
         setattr(db_profile, field, value)
 
-    db.commit()
-    db.refresh(db_profile)
+    try:
+        db.commit()
+        db.refresh(db_profile)
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise
+    
     return db_profile
 
 
@@ -43,7 +57,13 @@ def delete_profile_by_username(db: Session, profile_username: str) -> bool:
     
     if db_profile is None:
         return False
-    
-    db.delete(db_profile)
-    db.commit()
+
+    try:
+        db.delete(db_profile)
+        db.commit()
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise
+
     return True
