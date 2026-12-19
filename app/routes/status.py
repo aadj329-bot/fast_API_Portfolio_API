@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, status, Query
 from sqlalchemy.orm import Session
 
 from app.schemas import StatusCreateModel, StatusResponseModel, StatusUpdateModel
@@ -15,7 +15,11 @@ def create_status(status_data: StatusCreateModel, db: Session = Depends(get_db))
 
     
 @router.get("/all", response_model=list[StatusResponseModel])
-def get_all_statuses(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
+def get_all_statuses(
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=100, ge=1, le=100), 
+    db: Session = Depends(get_db)
+):
     """Get all status entries with pagination."""
     return status_service.get_all_statuses(db, skip=skip, limit=limit) 
 

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, status, Query
 from sqlalchemy.orm import Session
 
 from app.schemas import TaskCreateModel, TaskResponseModel, TaskUpdateModel
@@ -16,7 +16,11 @@ def create_task(task: TaskCreateModel, db: Session = Depends(get_db)):
 
 
 @router.get("", response_model=list[TaskResponseModel])
-def tasks(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)): 
+def tasks(
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=100, ge=1, le=100),
+    db: Session = Depends(get_db)
+): 
     """Get all tasks with opional filtering."""
     return task_service.get_tasks(db=db, skip=skip, limit=limit)
 

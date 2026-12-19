@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, status, Query
 from sqlalchemy.orm import Session
 
 from app.schemas import SkillCreateModel, SkillResponseModel, SkillUpdateModel
@@ -15,7 +15,11 @@ def create_skill(skill: SkillCreateModel, db: Session = Depends(get_db)):
 
 
 @router.get("", response_model=list[SkillResponseModel])
-def get_skills(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
+def get_skills(
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=100, ge=1, le=100),
+    db: Session = Depends(get_db)
+):
     """Get all skills with opional filtering."""
     return skill_service.get_skills(db, skip=skip, limit=limit)
 

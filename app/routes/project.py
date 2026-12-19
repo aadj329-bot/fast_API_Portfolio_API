@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, status, Query
 from sqlalchemy.orm import Session
 
 from app.schemas import ProjectCreateModel, ProjectResponseModel, ProjectUpdateModel
@@ -21,7 +21,11 @@ def get_project_by_name(project_name: str, db: Session = Depends(get_db)):
 
 
 @router.get("", response_model=list[ProjectResponseModel])
-def projects(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
+def projects(
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=100, ge=1, le=100),
+    db: Session = Depends(get_db)
+):
     """Get all projects."""
     return project_service.get_projects(db=db, skip=skip, limit=limit)
 
