@@ -26,6 +26,7 @@ app.db
 # Environment variables
 .env
 .env.*
+!.env.example
 
 # Alembic cache
 *.pyc 
