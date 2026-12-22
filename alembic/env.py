@@ -1,9 +1,13 @@
 import os
+
 from logging.config import fileConfig
 from sqlalchemy import engine_from_config, pool
 from alembic import context
 from dotenv import load_dotenv
+
 from core.database import Base
+import app.models
+
 
 # Load environment variables first
 load_dotenv()
