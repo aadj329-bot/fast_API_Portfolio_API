@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.error_handlers import duplicate_resource_handler, resource_not_found_handler
 from app.exceptions import DuplicateResourceError, ResourceNotFoundError
-from app.routes import profile, project, skill, status, task
+from app.routes import authenti, profile, project, skill, status, task
 
 app = FastAPI()
 
@@ -25,6 +25,7 @@ app.add_middleware(
 
 
 # Include routers
+app.include_router(authenti.router)
 app.include_router(profile.router)
 app.include_router(project.router)
 app.include_router(skill.router)
