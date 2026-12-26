@@ -1,6 +1,30 @@
 import pytest
 import uuid
 
+from types import SimpleNamespace
+
+from app.main import app
+from app.security.dependencies import get_current_administrator
+
+
+# Mock administrator
+def overrid_current_administrator():
+    return SimpleNamespace(
+        id=1,
+        username="test_admin",
+        is_active=True
+    )
+
+
+# Authentication fixture
+@pytest.fixture(autouse=True)
+def authenticated_administrator():
+    app.dependency_overrides[get_current_administrator] = overrid_current_administrator
+
+    yield
+
+    app.dependency_overrides.pop(get_current_administrator, None)
+
 
 def test_create_profile(client):
     """Test create a new profile"""
@@ -131,6 +155,34 @@ def test_update_profile(client, created_profile):
     assert response.status_code == 200
     assert response.json()["username"] == profile_test
     assert response.json()["full_name"] == "Bestie testing testerton"
+    
+
+def test_update_profile_not_found(client):
+    """Test update with non-existent profile"""
+    response = client.put(
+        "/profile/999",
+        json={
+            "username": "Haddy"
+        }
+    )
+
+    # Assertion
+    assert response.status_code == 404
+
+
+def test_update_profile_invalid_data(client, created_profile):
+    """Test update profile with invalid data"""
+    profile_test = created_profile["username"]
+
+    response = client.put(
+        f"/profile/{profile_test}",
+        json={
+            "username": ""
+        }
+    )
+
+    assert response.status_code == 422
+
 
 
 def test_update_profile_duplicate_username(client):
@@ -202,31 +254,4 @@ def test_delete_profile_not_found(client):
 
     # Assertion
     assert response.status_code == 404
-
-
-def test_update_profile_not_found(client):
-    """Test update with non-existent profile"""
-    response = client.put(
-        "/profile/999",
-        json={
-            "username": "Haddy"
-        }
-    )
-
-    # Assertion
-    assert response.status_code == 404
-
-
-def test_update_profile_invalid_data(client, created_profile):
-    """Test update profile with invalid data"""
-    profile_test = created_profile["username"]
-
-    response = client.put(
-        f"/profile/{profile_test}",
-        json={
-            "username": ""
-        }
-    )
-
-    assert response.status_code == 422
 

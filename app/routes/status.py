@@ -3,12 +3,19 @@ from sqlalchemy.orm import Session
 
 from app.schemas import StatusCreateModel, StatusResponseModel, StatusUpdateModel
 from app.services import status_service
+from app.security.dependencies import get_current_administrator
 from core.database import get_db
+
 
 router = APIRouter(prefix="/status", tags=["status"])
 
 
-@router.post("", response_model=StatusResponseModel, status_code=status.HTTP_201_CREATED)
+@router.post(
+        "", 
+        response_model=StatusResponseModel, 
+        status_code=status.HTTP_201_CREATED,
+        dependencies=[Depends(get_current_administrator)]
+    )
 def create_status(status_data: StatusCreateModel, db: Session = Depends(get_db)):
     """Create a new status entry."""
     return status_service.create_status(db=db, status=status_data)
@@ -30,13 +37,20 @@ def get_status_by_id(status_id: int, db: Session = Depends(get_db)):
     return status_service.get_status_by_id(db, status_id=status_id)
 
 
-@router.put("/{status_id}", response_model=StatusResponseModel)
+@router.put(
+        "/{status_id}", 
+        response_model=StatusResponseModel,
+        dependencies=[Depends(get_current_administrator)]
+    )
 def update_status_by_id(status_id: int, status_data: StatusUpdateModel, db: Session = Depends(get_db)):
     """Update a status entry by ID."""
     return status_service.update_status(db=db, status_id=status_id, status=status_data)
     
 
-@router.delete("/{status_id}")
+@router.delete(
+        "/{status_id}",
+        dependencies=[Depends(get_current_administrator)]
+    )
 def delete_status_by_id(status_id: int, db: Session = Depends(get_db)):
     """Delete a status entry by ID."""
     status_service.delete_status(db=db, status_id=status_id)

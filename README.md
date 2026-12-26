@@ -1,6 +1,6 @@
 # FastAPI Portfolio API
 
-This project is a portfolio API built with FastAPI and SQLAlchemy to showcase my profile, technical skills, projects, and ongoing learning journey. 
+This portfolio API was built with FastAPI and SQLAlchemy to showcase my profile, technical skills, projects, and ongoing learning journey. 
 Beyond serving portfolio data through RESTful endpoints, it demonstrates backend development fundamentals including database design, CRUD operations, 
 schema migrations, automated testing, and clean application architecture.
 

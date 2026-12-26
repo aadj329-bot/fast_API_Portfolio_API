@@ -1,6 +1,30 @@
 import pytest
 import uuid
 
+from types import SimpleNamespace
+
+from app.main import app
+from app.security.dependencies import get_current_administrator
+
+
+# Mock administrator
+def override_current_administrator():
+    return SimpleNamespace(
+        id=1,
+        username="test_admin",
+        is_active=True
+    )
+
+
+# Authentication fixture
+@pytest.fixture(autouse=True)
+def authenticated_administrator():
+    app.dependency_overrides[get_current_administrator] = override_current_administrator
+
+    yield
+
+    app.dependency_overrides.pop(get_current_administrator, None)
+
 
 def test_create_task(client):
     """Test task creation"""
@@ -107,6 +131,36 @@ def test_update_task(client, created_task):
     assert response.json()["description"] == "Bacon is crispy"
 
 
+def test_update_task_not_found(client):
+    """Test update with non-existent task"""
+    response = client.put(
+        "/tasks/999",
+        json={
+            "title": "testing purposes",
+            "description": "Making the bacon!"
+        }
+    )
+
+    assert response.status_code == 404
+
+
+def test_update_task_invalid_data(client, created_task):
+    """Test update task with invalid data"""
+    task_title = created_task["title"]
+
+    # Update created task with invalid data
+    response = client.put(
+        f"/tasks/{task_title}",
+        json={
+            "title": "",
+            "description": "Bacon is crispy"
+        }
+    )
+
+    assert response.status_code == 422
+
+
+
 def test_update_task_duplicate_title(client):
     """Attempt to rename a task to an existing title"""
     
@@ -157,33 +211,4 @@ def test_delete_task_not_found(client):
 
     # Assertion
     assert response.status_code == 404
-
-
-def test_update_task_not_found(client):
-    """Test update with non-existent task"""
-    response = client.put(
-        "/tasks/999",
-        json={
-            "title": "testing purposes",
-            "description": "Making the bacon!"
-        }
-    )
-
-    assert response.status_code == 404
-
-
-def test_update_task_invalid_data(client, created_task):
-    """Test update task with invalid data"""
-    task_title = created_task["title"]
-
-    # Update created task with invalid data
-    response = client.put(
-        f"/tasks/{task_title}",
-        json={
-            "title": "",
-            "description": "Bacon is crispy"
-        }
-    )
-
-    assert response.status_code == 422
 

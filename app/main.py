@@ -1,3 +1,5 @@
+import logging
+from logging import basicConfig
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -5,7 +7,15 @@ from app.error_handlers import duplicate_resource_handler, resource_not_found_ha
 from app.exceptions import DuplicateResourceError, ResourceNotFoundError
 from app.routes import authenti, profile, project, skill, status, task
 
+
 app = FastAPI()
+
+
+# Configure logging
+logging.basicConfig(level=logging.INFO)
+logging.getLogger("uvicorn").handlers.clear()
+logging.getLogger("uvicorn.error").setLevel(logging.INFO)
+logging.getLogger("uvicorn.access").setLevel(logging.INFO)
 
 
 # Configure CORS
@@ -27,6 +37,7 @@ app.add_middleware(
 # Include routers
 app.include_router(authenti.router)
 app.include_router(profile.router)
+logging.info("Profile router included in FastAPI app")
 app.include_router(project.router)
 app.include_router(skill.router)
 app.include_router(status.router)

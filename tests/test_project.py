@@ -1,6 +1,30 @@
 import pytest
 import uuid
 
+from types import SimpleNamespace
+
+from app.main import app
+from app.security.dependencies import get_current_administrator
+
+
+# Mock administrator
+def override_current_administrator():
+    return SimpleNamespace(
+        id=1,
+        username="test_admin",
+        is_active=True
+    )
+
+
+# Authentication fixture
+@pytest.fixture(autouse=True)
+def authenticated_administrator():
+    app.dependency_overrides[get_current_administrator] = override_current_administrator
+
+    yield
+
+    app.dependency_overrides.pop(get_current_administrator, None)
+
 
 def test_create_project(client):
     """Test create a new project"""
